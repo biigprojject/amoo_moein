@@ -1,11 +1,13 @@
-const CACHE_NAME = 'amoo-moein-v2';
+const CACHE_NAME = 'amoo-moein-v3';
 const ASSETS = [
   './',
   './index.html',
   './style.css',
   './app.js',
   './manifest.webmanifest',
-  './icon.svg'
+  './icon.svg',
+  './icon-192.png',
+  './icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -28,10 +30,7 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin) {
-    return;
-  }
-  if (event.request.method !== 'GET') {
+  if (url.origin !== self.location.origin || event.request.method !== 'GET') {
     return;
   }
   event.respondWith(
