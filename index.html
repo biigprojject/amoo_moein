@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0b132b" />
+  <meta name="theme-color" content="#090d16" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Amoo Moein ♛</title>
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="icon" href="icon.svg" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="icon" href="icon-192.png" type="image/png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -24,59 +24,98 @@
         <code id="lock-device-id" class="device-id">------------</code>
         <button id="copy-lock-id" class="btn btn-secondary btn-sm" type="button">کپی شناسه</button>
       </div>
-      <p class="lock-hint">شناسه را کپی کنید و در دستگاه ادمین از بخش تنظیمات (⚙️ ← دستگاه‌های مجاز) اجازه دهید، سپس صفحه را رفرش کنید.</p>
+      <p class="lock-hint">شناسه را در دستگاه ادمین (⚙️ ← دستگاه‌های مجاز) اضافه کنید و دوباره بررسی کنید.</p>
       <button id="retry-lock-btn" class="btn btn-gold" type="button">بررسی مجدد دسترسی</button>
     </div>
   </div>
 
   <!-- رابط اصلی اپلیکیشن -->
   <div id="app-shell" class="app-shell hidden">
-    <header class="topbar">
-      <div class="brand">
-        <span class="brand-crown">♛</span>
-        <div class="brand-text">
-          <span class="brand-title">Amoo Moein</span>
-          <span class="brand-sub">شورای عالی هوش مصنوعی</span>
+    <!-- سایدبار -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-head">
+        <div class="brand-mini">
+          <span class="brand-crown">♛</span>
+          <span>Amoo Moein</span>
         </div>
+        <button id="close-sidebar-btn" class="icon-btn mobile-only" type="button" aria-label="بستن منو">✕</button>
       </div>
 
-      <div class="topbar-actions">
-        <select id="mode-select" class="mode-select" aria-label="حالت شورا">
-          <option value="supreme">👑 شورای عالی</option>
-          <option value="fast">⚡ شورای سریع</option>
-          <option value="single">🎯 تک‌مدل</option>
-        </select>
-        <button id="new-chat-btn" class="icon-btn" type="button" title="گفتگوی جدید" aria-label="گفتگوی جدید">＋</button>
-        <button id="settings-btn" class="icon-btn" type="button" title="تنظیمات" aria-label="تنظیمات">⚙️</button>
-      </div>
-    </header>
+      <button id="new-chat-btn" class="new-chat-full" type="button">
+        <span>＋</span>
+        <span>گفتگوی جدید</span>
+      </button>
 
-    <main id="chat-container" class="chat-container">
-      <div id="welcome-box" class="welcome-box">
-        <div class="welcome-crown">♛</div>
-        <h2>سلام! من عمو معین هستم ♛</h2>
-        <p>سؤال خود را بپرسید تا اعضای شورا هم‌فکری کنند، یکدیگر را داوری کنند و بهترین پاسخ نهایی را بسازند.</p>
-        <div class="chips" id="prompt-chips">
-          <button type="button" class="chip" data-prompt="یک برنامه‌ی عملی ۳۰ روزه برای یادگیری عمیق و سریع بنویس.">برنامه‌ی ۳۰ روزه</button>
-          <button type="button" class="chip" data-prompt="مزایا و معایب این تصمیم را از دید چند متخصص تحلیل کن:">تحلیل چندجانبه</button>
-          <button type="button" class="chip" data-prompt="این متن را حرفه‌ای، روان و بدون غلط ویرایش کن:">ویرایش حرفه‌ای</button>
+      <div class="sidebar-section-label">گفتگوهای اخیر</div>
+      <div id="thread-list" class="thread-list"></div>
+
+      <div class="sidebar-foot">
+        <button id="install-pwa-btn" class="install-btn hidden" type="button">📲 نصب اپلیکیشن روی گوشی</button>
+        <button id="settings-btn" class="sidebar-action" type="button">⚙️ تنظیمات و کلیدها</button>
+      </div>
+    </aside>
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
+
+    <!-- بخش اصلی چت -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-right">
+          <button id="menu-btn" class="icon-btn" type="button" aria-label="منو">☰</button>
+          <div class="net-pill" id="net-pill" title="وضعیت اتصال">
+            <span class="net-dot"></span>
+            <span id="net-text">آنلاین</span>
+          </div>
         </div>
-      </div>
-      <div id="messages" class="messages"></div>
-    </main>
 
-    <footer class="composer-wrap">
-      <form id="chat-form" class="composer">
-        <textarea
-          id="user-input"
-          rows="1"
-          placeholder="پیام خود را برای شورا بنویسید..."
-          autocomplete="off"
-        ></textarea>
-        <button id="send-btn" class="send-btn" type="submit" aria-label="ارسال">➤</button>
-      </form>
-      <div id="status-bar" class="status-bar"></div>
-    </footer>
+        <div class="topbar-left">
+          <select id="mode-select" class="mode-select" aria-label="حالت شورا">
+            <option value="supreme">👑 شورای عالی</option>
+            <option value="fast">⚡ شورای سریع</option>
+            <option value="single">🎯 تک‌مدل</option>
+          </select>
+        </div>
+      </header>
+
+      <main id="chat-container" class="chat-container">
+        <div id="welcome-box" class="welcome-box">
+          <div class="welcome-glow">♛</div>
+          <h2>سلام! من عمو معین هستم</h2>
+          <p>شورای هوشمند شخصی شما — آنلاین با مدل‌های رایگان و کلیددار، و آماده‌ی پاسخگویی حتی در حالت آفلاین.</p>
+          <div class="chips" id="prompt-chips">
+            <button type="button" class="chip-card" data-prompt="یک برنامه‌ی عملی ۳۰ روزه برای یادگیری عمیق و سریع بنویس.">
+              <span class="chip-title">📅 برنامه‌ی ۳۰ روزه</span>
+              <span class="chip-desc">طراحی مسیر یادگیری گام‌به‌گام</span>
+            </button>
+            <button type="button" class="chip-card" data-prompt="مزایا و معایب این تصمیم را از دید چند متخصص تحلیل کن:">
+              <span class="chip-title">⚖️ تحلیل چندجانبه</span>
+              <span class="chip-desc">بررسی دقیق از زاویه‌های مختلف</span>
+            </button>
+            <button type="button" class="chip-card" data-prompt="این متن را حرفه‌ای، روان و بدون غلط ویرایش کن:">
+              <span class="chip-title">✍️ ویرایش حرفه‌ای</span>
+              <span class="chip-desc">بازنویسی و اصلاح نگارشی</span>
+            </button>
+            <button type="button" class="chip-card" data-prompt="یک کد تمیز و بهینه برای این کار بنویس:">
+              <span class="chip-title">💻 دستیار کدنویسی</span>
+              <span class="chip-desc">تولید و دیباگ سریع کد</span>
+            </button>
+          </div>
+        </div>
+        <div id="messages" class="messages"></div>
+      </main>
+
+      <footer class="composer-wrap">
+        <div id="status-bar" class="status-bar"></div>
+        <form id="chat-form" class="composer">
+          <textarea
+            id="user-input"
+            rows="1"
+            placeholder="هر سؤالی دارید بپرسید..."
+            autocomplete="off"
+          ></textarea>
+          <button id="send-btn" class="send-btn" type="submit" aria-label="ارسال">↑</button>
+        </form>
+      </footer>
+    </div>
   </div>
 
   <!-- مودال تنظیمات -->
@@ -95,16 +134,14 @@
       </div>
 
       <div class="modal-body">
-        <!-- تب کلیدها -->
         <section id="tab-keys" class="tab-panel active">
-          <p class="panel-note">کلیدها فقط در حافظه‌ی همین مرورگر (localStorage) ذخیره می‌شوند و هرگز به سرور دیگری ارسال نمی‌شوند.</p>
+          <p class="panel-note">کلیدها فقط در حافظه‌ی همین مرورگر ذخیره می‌شوند. بدون کلید هم برنامه با مدل‌های رایگان و دستیار آفلاین کار می‌کند.</p>
           <div id="keys-form" class="keys-list"></div>
           <div class="panel-actions">
             <button id="save-keys-btn" class="btn btn-gold" type="button">ذخیره‌ی کلیدها</button>
           </div>
         </section>
 
-        <!-- تب دستگاه‌ها -->
         <section id="tab-devices" class="tab-panel">
           <div class="device-box compact">
             <span class="device-label">شناسه‌ی این دستگاه:</span>
@@ -112,7 +149,6 @@
             <button id="copy-settings-id" class="btn btn-secondary btn-sm" type="button">کپی</button>
           </div>
           <p id="admin-badge" class="admin-badge"></p>
-
           <div id="admin-controls" class="admin-controls hidden">
             <div class="add-device-row">
               <input id="new-device-input" type="text" inputmode="numeric" maxlength="12" placeholder="شناسه‌ی ۱۲ رقمی دستگاه جدید" />
@@ -122,16 +158,15 @@
           </div>
         </section>
 
-        <!-- تب تاریخچه -->
         <section id="tab-data" class="tab-panel">
-          <p class="panel-note">گفتگوها فقط در مرورگر خودتان ذخیره می‌شوند.</p>
+          <p class="panel-note">گفتگوها در مرورگر خودتان ذخیره می‌شوند.</p>
           <div class="data-actions">
             <button id="export-btn" class="btn btn-secondary" type="button">خروجی JSON</button>
             <label class="btn btn-secondary file-btn">
               ورود JSON
               <input id="import-input" type="file" accept="application/json" hidden />
             </label>
-            <button id="clear-history-btn" class="btn btn-danger" type="button">پاک‌کردن تاریخچه</button>
+            <button id="clear-history-btn" class="btn btn-danger" type="button">پاک‌کردن همه</button>
           </div>
         </section>
       </div>
