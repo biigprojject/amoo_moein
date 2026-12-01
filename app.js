@@ -65,12 +65,36 @@
       timeoutMs: 60000
     },
     {
+      id: 'llm7_gpt',
+      name: 'LLM7 (GPT-4o-mini)',
+      keyless: true,
+      url: 'https://api.llm7.io/v1/chat/completions',
+      model: 'gpt-4o-mini',
+      timeoutMs: 45000
+    },
+    {
+      id: 'poll',
+      name: 'Pollinations OpenAI',
+      keyless: true,
+      url: 'https://text.pollinations.ai/openai',
+      model: 'openai',
+      timeoutMs: 45000
+    },
+    {
       id: 'ovh120',
       name: 'OVH GPT-OSS 120B',
       keyless: true,
       url: 'https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions',
       model: 'openai/gpt-oss-120b',
       timeoutMs: 55000
+    },
+    {
+      id: 'llm7_ds',
+      name: 'LLM7 (DeepSeek)',
+      keyless: true,
+      url: 'https://api.llm7.io/v1/chat/completions',
+      model: 'deepseek-chat',
+      timeoutMs: 45000
     },
     {
       id: 'ovh397',
@@ -81,43 +105,11 @@
       timeoutMs: 65000
     },
     {
-      id: 'ovh27',
-      name: 'OVH Qwen 3.8 27B',
-      keyless: true,
-      url: 'https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions',
-      model: 'Qwen/Qwen3.8-27B',
-      timeoutMs: 55000
-    },
-    {
       id: 'ovh70',
       name: 'OVH Llama 3.3 70B',
       keyless: true,
       url: 'https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions',
       model: 'meta-llama/Llama-3.3-70B-Instruct',
-      timeoutMs: 55000
-    },
-    {
-      id: 'ovh20',
-      name: 'OVH GPT-OSS 20B',
-      keyless: true,
-      url: 'https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions',
-      model: 'openai/gpt-oss-20b',
-      timeoutMs: 55000
-    },
-    {
-      id: 'ovh9',
-      name: 'OVH Qwen 3.5 9B',
-      keyless: true,
-      url: 'https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions',
-      model: 'Qwen/Qwen3.5-9B',
-      timeoutMs: 55000
-    },
-    {
-      id: 'poll',
-      name: 'Pollinations OpenAI',
-      keyless: true,
-      url: 'https://text.pollinations.ai/openai',
-      model: 'openai',
       timeoutMs: 55000
     }
   ];

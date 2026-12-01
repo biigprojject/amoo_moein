@@ -1,4 +1,4 @@
-const CACHE_NAME = 'amoo-moein-v3';
+const CACHE_NAME = 'amoo-moein-v4';
 const ASSETS = [
   './',
   './index.html',
