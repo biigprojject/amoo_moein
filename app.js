@@ -7,7 +7,8 @@
     KEYS: 'amoo.keys',
     THREADS: 'amoo.threads',
     ACTIVE_THREAD: 'amoo.active_thread',
-    MODE: 'amoo.mode'
+    MODE: 'amoo.mode',
+    TASKS: 'amoo.tasks'
   };
 
   const PERSIAN_LABELS = ['الف', 'ب', 'پ', 'ت', 'ث', 'ج', 'چ', 'ح'];
@@ -446,6 +447,46 @@
     return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
+  // ---------- ابزارهای تولید و دانلود فایل ----------
+  function downloadBlob(content, filename, mimeType) {
+    const blob = new Blob([content], { type: mimeType });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+
+  function extractHtmlBlock(text) {
+    const match = text.match(/```html\s*([\s\S]*?)```/i);
+    if (match) return match[1].trim();
+    if (text.includes('<!DOCTYPE html') || text.includes('<html')) return text;
+    return `<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="UTF-8"><title>Amoo Moein</title></head><body style="font-family:system-ui;padding:24px;line-height:1.8">${escapeHtml(text).replace(/\n/g, '<br>')}</body></html>`;
+  }
+
+  function exportAsWord(text) {
+    const html = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'></head><body dir="rtl" style="font-family:Tahoma,Arial;line-height:1.8">${escapeHtml(text).replace(/\n/g, '<br>')}</body></html>`;
+    downloadBlob('\uFEFF' + html, `amoo-moein-${Date.now()}.doc`, 'application/msword');
+  }
+
+  function exportAsExcel(text) {
+    const csvBlock = text.match(/```csv\s*([\s\S]*?)```/i);
+    const content = csvBlock ? csvBlock[1].trim() : text;
+    downloadBlob('\uFEFF' + content, `amoo-moein-${Date.now()}.csv`, 'text/csv;charset=utf-8;');
+  }
+
+  function exportAsPdf(text) {
+    const win = window.open('', '_blank');
+    if (!win) {
+      alert('لطفاً اجازه‌ی باز شدن پنجره (Pop-up) را برای چاپ PDF بدهید.');
+      return;
+    }
+    win.document.write(`<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="UTF-8"><title>Amoo Moein PDF</title><style>body{font-family:Tahoma,Arial,sans-serif;padding:30px;line-height:1.8;white-space:pre-wrap;}</style></head><body>${escapeHtml(text)}</body></html>`);
+    win.document.close();
+    win.focus();
+    win.print();
+  }
+
   function renderRichText(text) {
     let html = escapeHtml(text);
     html = html.replace(/```([\s\S]*?)```/g, (_, code) => `<pre><code>${code.trim()}</code></pre>`);
@@ -548,6 +589,10 @@
         div.innerHTML = `<div class="msg-body">${renderRichText(item.content)}</div>`;
       } else {
         const meta = `<span>♛ ${escapeHtml(item.chairName || 'Amoo Moein')}</span>`;
+        let bodyHtml = `<div class="msg-body">${renderRichText(item.content)}</div>`;
+        if (item.imageUrl) {
+          bodyHtml = `<div class="gen-image-wrap"><img src="${escapeHtml(item.imageUrl)}" alt="تصویر تولیدشده" loading="lazy" /><a class="action-pill" href="${escapeHtml(item.imageUrl)}" target="_blank" rel="noopener" style="align-self:flex-start;text-decoration:none;">⬇ دانلود تصویر</a></div>`;
+        }
         let detailsHtml = '';
         if (Array.isArray(item.members) && item.members.length > 1) {
           const cards = item.members
@@ -558,41 +603,89 @@
             .join('');
           detailsHtml = `<details class="council-details"><summary>مشاهده نظر ${item.members.length} عضو شورا</summary>${cards}</details>`;
         }
+        const actionsHtml = item.imageUrl
+          ? ''
+          : `<div class="msg-actions-row">
+              <button type="button" class="action-pill act-preview">🌐 پیش‌نمایش HTML</button>
+              <button type="button" class="action-pill act-html">⬇ HTML</button>
+              <button type="button" class="action-pill act-word">📝 Word</button>
+              <button type="button" class="action-pill act-excel">📊 Excel</button>
+              <button type="button" class="action-pill act-pdf">📄 PDF</button>
+            </div>`;
         div.innerHTML = `
           <div class="msg-meta">
             ${meta}
             <button type="button" class="copy-msg-btn">کپی</button>
           </div>
-          <div class="msg-body">${renderRichText(item.content)}</div>
+          ${bodyHtml}
+          ${actionsHtml}
           ${detailsHtml}
         `;
         const copyBtn = div.querySelector('.copy-msg-btn');
         copyBtn.addEventListener('click', () => copyText(item.content, copyBtn));
+        if (!item.imageUrl) {
+          div.querySelector('.act-preview').addEventListener('click', () => {
+            document.getElementById('preview-frame').srcdoc = extractHtmlBlock(item.content);
+            document.getElementById('preview-modal').classList.remove('hidden');
+          });
+          div.querySelector('.act-html').addEventListener('click', () => {
+            downloadBlob(extractHtmlBlock(item.content), `amoo-moein-${Date.now()}.html`, 'text/html;charset=utf-8');
+          });
+          div.querySelector('.act-word').addEventListener('click', () => exportAsWord(item.content));
+          div.querySelector('.act-excel').addEventListener('click', () => exportAsExcel(item.content));
+          div.querySelector('.act-pdf').addEventListener('click', () => exportAsPdf(item.content));
+        }
       }
       els.messages.appendChild(div);
     }
     els.chatContainer.scrollTop = els.chatContainer.scrollHeight;
   }
 
+  let attachedFile = null;
+
   async function handleSend(text) {
-    const question = text.trim();
-    if (!question || busy) return;
+    let question = text.trim();
+    if (!question && !attachedFile) return;
+    if (busy) return;
 
     busy = true;
     els.sendBtn.disabled = true;
     els.userInput.value = '';
     els.userInput.style.height = 'auto';
 
+    let displayQuestion = question;
+    if (attachedFile) {
+      displayQuestion = `${question ? question + '\n\n' : ''}📎 فایل پیوست: ${attachedFile.name}`;
+      question = `${question || 'این فایل را تحلیل و بررسی کن:'}\n\n--- محتوای فایل (${attachedFile.name}) ---\n${attachedFile.content.slice(0, 12000)}`;
+      attachedFile = null;
+      document.getElementById('attachment-bar').classList.add('hidden');
+    }
+
     const thread = getActiveThread();
     if (thread.messages.length === 0) {
-      thread.title = question.slice(0, 32);
+      thread.title = displayQuestion.slice(0, 32);
     }
-    thread.messages.push({ role: 'user', content: question });
+    thread.messages.push({ role: 'user', content: displayQuestion });
     writeJson(STORAGE.THREADS, threads);
     renderThreads();
     renderMessages();
 
     try {
+      // تولید تصویر با دستور /img
+      if (question.startsWith('/img ')) {
+        const prompt = question.slice(5).trim();
+        const imageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=1024&height=1024&nologo=true`;
+        thread.messages.push({
+          role: 'assistant',
+          content: prompt,
+          imageUrl,
+          chairName: 'استودیو تصویر ♛'
+        });
+        writeJson(STORAGE.THREADS, threads);
+        renderMessages();
+        return;
+      }
+
       const mode = els.modeSelect.value;
       const result = await askCouncil(question, thread.messages.slice(0, -1), mode, (msg) => {
         els.statusBar.textContent = msg;
@@ -871,6 +964,118 @@
   els.chatForm.addEventListener('submit', (e) => {
     e.preventDefault();
     handleSend(els.userInput.value);
+  });
+
+  // ---------- پیوست فایل، ویس، پیش‌نمایش و پلنر ----------
+  document.getElementById('file-attach-input').addEventListener('change', (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      attachedFile = { name: file.name, content: String(reader.result || '') };
+      document.getElementById('attachment-name').textContent = `📎 ${file.name}`;
+      document.getElementById('attachment-bar').classList.remove('hidden');
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  document.getElementById('remove-attachment').addEventListener('click', () => {
+    attachedFile = null;
+    document.getElementById('attachment-bar').classList.add('hidden');
+  });
+
+  const voiceBtn = document.getElementById('voice-btn');
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SpeechRec) {
+    const rec = new SpeechRec();
+    rec.lang = 'fa-IR';
+    rec.interimResults = false;
+    let listening = false;
+
+    voiceBtn.addEventListener('click', () => {
+      if (listening) {
+        rec.stop();
+        return;
+      }
+      listening = true;
+      voiceBtn.classList.add('recording');
+      rec.start();
+    });
+
+    rec.onresult = (ev) => {
+      const transcript = ev.results?.[0]?.[0]?.transcript || '';
+      if (transcript) {
+        els.userInput.value = (els.userInput.value ? els.userInput.value + ' ' : '') + transcript;
+        els.userInput.focus();
+      }
+    };
+    rec.onend = () => {
+      listening = false;
+      voiceBtn.classList.remove('recording');
+    };
+    rec.onerror = () => {
+      listening = false;
+      voiceBtn.classList.remove('recording');
+    };
+  } else {
+    voiceBtn.addEventListener('click', () => alert('مرورگر شما از تبدیل گفتار به متن پشتیبانی نمی‌کند.'));
+  }
+
+  document.getElementById('close-preview').addEventListener('click', () => {
+    document.getElementById('preview-modal').classList.add('hidden');
+  });
+  document.getElementById('preview-backdrop').addEventListener('click', () => {
+    document.getElementById('preview-modal').classList.add('hidden');
+  });
+
+  document.getElementById('open-studio-btn').addEventListener('click', () => {
+    toggleSidebar(false);
+    els.userInput.value = '/img ';
+    els.userInput.focus();
+  });
+
+  const plannerModal = document.getElementById('planner-modal');
+  function renderTasks() {
+    const tasks = readJson(STORAGE.TASKS, []);
+    const ul = document.getElementById('task-list');
+    ul.innerHTML = '';
+    tasks.forEach((t, idx) => {
+      const li = document.createElement('li');
+      li.innerHTML = `
+        <span class="${t.done ? 'task-done' : ''}" style="cursor:pointer;flex:1">${escapeHtml(t.text)}</span>
+        <button type="button" class="btn btn-danger btn-sm">حذف</button>
+      `;
+      li.querySelector('span').addEventListener('click', () => {
+        tasks[idx].done = !tasks[idx].done;
+        writeJson(STORAGE.TASKS, tasks);
+        renderTasks();
+      });
+      li.querySelector('button').addEventListener('click', () => {
+        tasks.splice(idx, 1);
+        writeJson(STORAGE.TASKS, tasks);
+        renderTasks();
+      });
+      ul.appendChild(li);
+    });
+  }
+
+  document.getElementById('open-planner-btn').addEventListener('click', () => {
+    toggleSidebar(false);
+    renderTasks();
+    plannerModal.classList.remove('hidden');
+  });
+  document.getElementById('close-planner').addEventListener('click', () => plannerModal.classList.add('hidden'));
+  document.getElementById('planner-backdrop').addEventListener('click', () => plannerModal.classList.add('hidden'));
+  document.getElementById('add-task-btn').addEventListener('click', () => {
+    const inp = document.getElementById('task-input');
+    const val = inp.value.trim();
+    if (!val) return;
+    const tasks = readJson(STORAGE.TASKS, []);
+    tasks.unshift({ text: val, done: false });
+    writeJson(STORAGE.TASKS, tasks);
+    inp.value = '';
+    renderTasks();
   });
 
   // ---------- شروع ----------
