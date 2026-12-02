@@ -46,6 +46,12 @@
         <span>گفتگوی جدید</span>
       </button>
 
+      <div class="sidebar-section-label">ابزارهای هوشمند</div>
+      <div class="sidebar-tools">
+        <button id="open-planner-btn" class="sidebar-action" type="button">📅 پلنر و مدیریت کارها</button>
+        <button id="open-studio-btn" class="sidebar-action" type="button">🎨 استودیو تصویر</button>
+      </div>
+
       <div class="sidebar-section-label">گفتگوهای اخیر</div>
       <div id="thread-list" class="thread-list"></div>
 
@@ -80,23 +86,23 @@
         <div id="welcome-box" class="welcome-box">
           <div class="welcome-glow">♛</div>
           <h2>سلام! من عمو معین هستم</h2>
-          <p>شورای هوشمند شخصی شما — آنلاین با مدل‌های رایگان و کلیددار، و آماده‌ی پاسخگویی حتی در حالت آفلاین.</p>
+          <p>دستیار همه‌کاره‌ی شما: کدنویسی و پیش‌نمایش HTML، ساخت فایل‌های Word/Excel/PDF، تولید تصویر، ویس و پلنر.</p>
           <div class="chips" id="prompt-chips">
-            <button type="button" class="chip-card" data-prompt="یک برنامه‌ی عملی ۳۰ روزه برای یادگیری عمیق و سریع بنویس.">
-              <span class="chip-title">📅 برنامه‌ی ۳۰ روزه</span>
-              <span class="chip-desc">طراحی مسیر یادگیری گام‌به‌گام</span>
+            <button type="button" class="chip-card" data-prompt="یک صفحه‌ی HTML تک‌فایل فوق حرفه‌ای و مدرن برای رزومه یا لندینگ پیج بساز.">
+              <span class="chip-title">🌐 ساخت HTML حرفه‌ای</span>
+              <span class="chip-desc">همراه با پیش‌نمایش زنده و دانلود</span>
             </button>
-            <button type="button" class="chip-card" data-prompt="مزایا و معایب این تصمیم را از دید چند متخصص تحلیل کن:">
-              <span class="chip-title">⚖️ تحلیل چندجانبه</span>
-              <span class="chip-desc">بررسی دقیق از زاویه‌های مختلف</span>
+            <button type="button" class="chip-card" data-prompt="یک جدول اکسل (CSV) کامل برای برنامه‌ریزی مالی ماهانه بساز.">
+              <span class="chip-title">📊 ساخت اکسل و جدول</span>
+              <span class="chip-desc">خروجی قابل باز شدن در Excel</span>
             </button>
-            <button type="button" class="chip-card" data-prompt="این متن را حرفه‌ای، روان و بدون غلط ویرایش کن:">
-              <span class="chip-title">✍️ ویرایش حرفه‌ای</span>
-              <span class="chip-desc">بازنویسی و اصلاح نگارشی</span>
+            <button type="button" class="chip-card" data-prompt="متن یک ارائه‌ی پاورپوینت ۵ اسلایدی حرفه‌ای درباره‌ی هوش مصنوعی بنویس.">
+              <span class="chip-title">📽️ طراحی پاورپوینت</span>
+              <span class="chip-desc">ساختار اسلاید به اسلاید</span>
             </button>
-            <button type="button" class="chip-card" data-prompt="یک کد تمیز و بهینه برای این کار بنویس:">
-              <span class="chip-title">💻 دستیار کدنویسی</span>
-              <span class="chip-desc">تولید و دیباگ سریع کد</span>
+            <button type="button" class="chip-card" data-prompt="/img یک شهر آینده‌نگر با معماری ایرانی و نورپردازی طلایی و سرمه‌ای">
+              <span class="chip-title">🎨 تولید تصویر هوشمند</span>
+              <span class="chip-desc">ساخت عکس با هوش مصنوعی</span>
             </button>
           </div>
         </div>
@@ -104,17 +110,56 @@
       </main>
 
       <footer class="composer-wrap">
+        <div id="attachment-bar" class="attachment-bar hidden">
+          <span id="attachment-name"></span>
+          <button id="remove-attachment" type="button" aria-label="حذف پیوست">✕</button>
+        </div>
         <div id="status-bar" class="status-bar"></div>
         <form id="chat-form" class="composer">
+          <label class="tool-icon-btn" title="پیوست فایل (متن، کد، CSV، HTML)">
+            📎
+            <input id="file-attach-input" type="file" accept=".txt,.md,.csv,.json,.html,.css,.js,.py,.xml,.log" hidden />
+          </label>
+          <button id="voice-btn" class="tool-icon-btn" type="button" title="ضبط ویس فارسی">🎙️</button>
           <textarea
             id="user-input"
             rows="1"
-            placeholder="هر سؤالی دارید بپرسید..."
+            placeholder="پیام، کد، یا /img برای ساخت تصویر..."
             autocomplete="off"
           ></textarea>
           <button id="send-btn" class="send-btn" type="submit" aria-label="ارسال">↑</button>
         </form>
       </footer>
+    </div>
+  </div>
+
+  <!-- مودال پیش‌نمایش زنده HTML -->
+  <div id="preview-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" id="preview-backdrop"></div>
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h3>🌐 پیش‌نمایش زنده HTML</h3>
+        <button id="close-preview" class="icon-btn" type="button">✕</button>
+      </div>
+      <iframe id="preview-frame" class="preview-frame" sandbox="allow-scripts"></iframe>
+    </div>
+  </div>
+
+  <!-- مودال پلنر -->
+  <div id="planner-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" id="planner-backdrop"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>📅 پلنر و مدیریت کارها</h3>
+        <button id="close-planner" class="icon-btn" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="add-device-row">
+          <input id="task-input" type="text" placeholder="کار جدید را بنویسید..." style="direction: rtl;" />
+          <button id="add-task-btn" class="btn btn-gold btn-sm" type="button">افزودن</button>
+        </div>
+        <ul id="task-list" class="allowlist-ul"></ul>
+      </div>
     </div>
   </div>
 
@@ -130,7 +175,7 @@
       <div class="tabs">
         <button type="button" class="tab-btn active" data-tab="keys">کلیدهای API</button>
         <button type="button" class="tab-btn" data-tab="devices">دستگاه‌های مجاز</button>
-        <button type="button" class="tab-btn" data-tab="data">تاریخچه</button>
+        <button type="button" class="tab-btn" data-tab="data">تاریخچه و درایو</button>
       </div>
 
       <div class="modal-body">
@@ -159,7 +204,7 @@
         </section>
 
         <section id="tab-data" class="tab-panel">
-          <p class="panel-note">گفتگوها در مرورگر خودتان ذخیره می‌شوند.</p>
+          <p class="panel-note">می‌توانید از گفتگوها خروجی JSON بگیرید و در Google Drive ذخیره کنید یا دوباره وارد کنید.</p>
           <div class="data-actions">
             <button id="export-btn" class="btn btn-secondary" type="button">خروجی JSON</button>
             <label class="btn btn-secondary file-btn">
